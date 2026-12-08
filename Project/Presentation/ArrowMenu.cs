@@ -1,16 +1,22 @@
 public static class ArrowMenu
 {
     // returns the index of the chosen option, or -1 when Escape is pressed
-    public static int Show(string title, List<string> options)
+    public static int Show(string title, List<string> options, string? subtitle = null)
     {
         int selected = 0;
 
         while (true)
         {
             Console.Clear();
-            Console.ForegroundColor = ConsoleColor.Green;
+            Console.ForegroundColor = ConsoleColor.Yellow;
             Console.WriteLine(title);
             Console.ResetColor();
+            if (!string.IsNullOrWhiteSpace(subtitle))
+            {
+                Console.ForegroundColor = ConsoleColor.Cyan;
+                Console.WriteLine(subtitle);
+                Console.ResetColor();
+            }
             Console.WriteLine("Use the arrow keys and press Enter to choose (Esc = back)\n");
 
             for (int i = 0; i < options.Count; i++)
