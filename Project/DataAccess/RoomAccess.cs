@@ -8,12 +8,12 @@ public class RoomAccess
     private string Table = "Room";
     public void Write(RoomModel room)
     {
-        string sql = $"INSERT INTO {Table} (name, type,description,price) VALUES (@Name, @Type, @Description,@Price)";
+        string sql = $"INSERT INTO {Table} (name, type,description,price,Floor,Location) VALUES (@Name, @Type, @Description,@Price,@Floor,@Location)";
         _connection.Execute(sql, room);
     }
     public RoomModel GetRoomByID(int id)
     {
-        string sql = $"SELECT id, name, type, description, CAST(price AS REAL) AS price FROM {Table} WHERE id = @ID";
+        string sql = $"SELECT id, name, type, description, CAST(price AS REAL) AS price, Floor, Location FROM {Table} WHERE id = @ID";
         return _connection.QueryFirstOrDefault<RoomModel>(sql, new { ID = id });
     }
 
@@ -24,7 +24,9 @@ public class RoomAccess
         SET name = @Name,
             type = @Type,
             description = @Description,
-            price = @Price
+            price = @Price,
+            Floor = @Floor,
+            Location = @Location
         WHERE id = @Id";
 
         _connection.Execute(sql, new
@@ -33,6 +35,8 @@ public class RoomAccess
             Type = room.Type,
             Description = room.Description,
             Price = room.Price,
+            Floor = room.Floor,
+            Location = room.Location,
             Id = room.ID
         });
     }
@@ -51,7 +55,7 @@ public class RoomAccess
     public List<RoomModel> GetAllRooms()
     {
         // CAST is needed, a price like 80 is saved as a whole number and then Dapper crashes
-        string sql = $"SELECT id, name, type, description, CAST(price AS REAL) AS price FROM {Table}";
+        string sql = $"SELECT id, name, type, description, CAST(price AS REAL) AS price, Floor, Location FROM {Table}";
 
         return _connection.Query<RoomModel>(sql).ToList();
     }
