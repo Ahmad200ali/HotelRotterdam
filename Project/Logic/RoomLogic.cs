@@ -18,17 +18,25 @@ public class RoomLogic
     }
 
     public bool WriteRoom(string name, string type,
-                          string description, decimal price)
+                          string description, decimal price, int floor, string location)
     {
         RoomModel room = new()
         {
             Name = name,
             Type = type,
             Description = description,
-            Price = price
+            Price = price,
+            Floor = floor,
+            Location = location
         };
 
         return WriteRoom(room);
+    }
+
+    // Keep the existing call pattern available for other features and tests.
+    public bool WriteRoom(string name, string type, string description, decimal price)
+    {
+        return WriteRoom(name, type, description, price, 0, "");
     }
 
     public RoomModel SearchRoomByID(int id)

@@ -3,6 +3,11 @@ static class Room
 {
     private static readonly RoomLogic roomLogic = new RoomLogic();
     private static readonly RoomTypeLogic roomTypeLogic = new RoomTypeLogic();
+    private static readonly string[] MapPositionCodes =
+    {
+        "A1", "B1", "B2", "B3", "C1", "C2", "C3", "C4", "C5",
+        "D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8", "D9", "D10"
+    };
 
     public static void Start()
     {
@@ -60,7 +65,7 @@ static class Room
             List<string> options = new List<string>();
             foreach (RoomModel room in rooms)
             {
-                options.Add($"{room.ID}. {room.Name} | {room.Type} | {room.Price:C}");
+                options.Add($"{room.ID}. {room.Name} | {room.Type} | Floor {room.Floor} | {room.Location} | {room.Price:C}");
             }
             options.Add("Back");
 
@@ -78,6 +83,8 @@ static class Room
         string title = $"ID: {room.ID}\n" +
                        $"Name: {room.Name}\n" +
                        $"Type: {room.Type}\n" +
+                       $"Floor: {room.Floor}\n" +
+                       $"Location: {room.Location}\n" +
                        $"Description: {room.Description}\n" +
                        $"Price: {room.Price:C}";
 
@@ -110,6 +117,18 @@ static class Room
         Console.WriteLine("Enter room description:");
         string description = Console.ReadLine() ?? "";
 
+        Console.WriteLine("Enter floor number:");
+        if (!int.TryParse(Console.ReadLine(), out int floor) || floor < 0)
+        {
+            ShowMessage("Invalid floor number!", false);
+            WaitForKey();
+            return;
+        }
+
+        string location = ChooseMapPosition(floor, null, null);
+        if (location == null)
+            return;
+
         Console.WriteLine("Enter room price:");
         if (!Check.TryParsePrice(Console.ReadLine() ?? "", out decimal price)
             || price < 0)
@@ -120,7 +139,7 @@ static class Room
         }
 
         bool result = roomLogic.WriteRoom(
-            name, type, description, price);
+            name, type, description, price, floor, location.Trim());
 
         ShowMessage(
             result ? "Room added successfully!" : "Failed to add room!",
@@ -159,6 +178,24 @@ static class Room
         if (!string.IsNullOrWhiteSpace(description))
             room.Description = description;
 
+        Console.WriteLine($"Floor [{room.Floor}]:");
+        string floorInput = Console.ReadLine() ?? "";
+        if (!string.IsNullOrWhiteSpace(floorInput))
+        {
+            if (!int.TryParse(floorInput, out int floor) || floor < 0)
+            {
+                ShowMessage("Invalid floor number!", false);
+                WaitForKey();
+                return;
+            }
+            room.Floor = floor;
+        }
+
+        string location = ChooseMapPosition(room.Floor, room.Location, room.ID);
+        if (location == null)
+            return;
+        room.Location = location;
+
         room.Type = type;
 
         // price is not kept with Enter, the admin has to type it again
@@ -184,6 +221,28 @@ static class Room
             result ? "Room updated successfully!" : "Failed to update room!",
             result);
         WaitForKey();
+    }
+
+    private static string ChooseMapPosition(int floor, string currentLocation, int? currentRoomId)
+    {
+        List<RoomModel> rooms = roomLogic.GetAllRooms();
+        List<string> availableCodes = MapPositionCodes.Where(code =>
+            !rooms.Any(room => room.Floor == floor && room.ID != currentRoomId &&
+                string.Equals(room.Location?.Trim(), code, StringComparison.OrdinalIgnoreCase)))
+            .ToList();
+
+        if (availableCodes.Count == 0)
+        {
+            Console.Clear();
+            ShowMessage($"There are no free map positions on floor {floor}.", false);
+            WaitForKey();
+            return null;
+        }
+
+        List<string> options = availableCodes.Select(code =>
+            code == currentLocation ? $"{code} (current position)" : code).ToList();
+        int choice = ArrowMenu.Show($"Choose a free position on floor {floor}:", options);
+        return choice < 0 ? null : availableCodes[choice];
     }
 
     private static void DeleteRoom(RoomModel room)
