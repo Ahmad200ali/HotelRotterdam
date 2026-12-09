@@ -6,6 +6,8 @@ public sealed class RoomTests
     [DataTestMethod]
     [DataRow("")]
     [DataRow("   ")]
+    [DataRow("\t")]
+    [DataRow(" \t ")]
     [DataRow(null)]
     public void AddRoomWithoutName(string name)
     {
@@ -69,7 +71,9 @@ public sealed class RoomTests
     [DataTestMethod]
     [DataRow(0)]
     [DataRow(-1)]
+    [DataRow(-100)]
     [DataRow(999999)] // this id doesnt exist
+    [DataRow(int.MaxValue)]
     public void RoomThatDoesNotExist(int id)
     {
         // arrange

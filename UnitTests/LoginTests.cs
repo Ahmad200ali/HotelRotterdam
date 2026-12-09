@@ -1,44 +1,39 @@
-﻿namespace UnitTests;
-
-
+namespace UnitTests;
 
 [TestClass]
 public sealed class LoginTests
 {
-
-
     [DataTestMethod]
     [DataRow("kevin@kevin.nl", "kevin")]
-    public void LoginValidCredentials(string m, string p)
+    public void Login_WithValidCredentials_ReturnsMatchingAccount(string email, string password)
     {
-        // arrange
-        UserLogic l = new();
-        UserAccess access = new();
+        // Arrange
+        var userLogic = new UserLogic();
 
-        // act 
-        UserModel result = l.CheckLogin(m, p);
+        // Act
+        var user = userLogic.CheckLogin(email, password);
 
-        // assert
-        Assert.IsNotNull(result);
-        Assert.AreEqual(m, result.EmailAddress);
-        Assert.AreEqual(p, result.Password);
+        // Assert
+        Assert.IsNotNull(user);
+        Assert.AreEqual(email, user.EmailAddress);
+        Assert.AreEqual(password, user.Password);
     }
 
     [DataTestMethod]
-    [DataRow("kevin@kevin.nl", "wrong")] // wrong password
-    [DataRow("wrong1", "kevin")] // wrong email
-    [DataRow("wrong2", "wrong")] // everything wrong
-    [DataRow("", "")]
-    [DataRow(null, null)]
-    public void LoginInvalidCredentials(string m, string p)
+    [DataRow("kevin@kevin.nl", "wrong")] // Existing email, wrong password
+    [DataRow("wrong1", "kevin")] // Unknown email
+    [DataRow("wrong2", "wrong")] // Unknown email and wrong password
+    [DataRow("", "")] // Empty credentials
+    [DataRow(null, null)] // Null credentials
+    public void Login_WithInvalidCredentials_ReturnsNoAccount(string? email, string? password)
     {
-        // arrange
-        UserLogic l = new();
+        // Arrange
+        var userLogic = new UserLogic();
 
-        // act 
-        UserModel result = l.CheckLogin(m, p);
+        // Act
+        var user = userLogic.CheckLogin(email!, password!);
 
-        // assert
-        Assert.IsNull(result);
+        // Assert
+        Assert.IsNull(user);
     }
 }

@@ -6,6 +6,8 @@ public sealed class MenuTests
     [DataTestMethod]
     [DataRow("")]
     [DataRow("   ")]
+    [DataRow("\t")]
+    [DataRow(" \t ")]
     [DataRow(null)]
     public void AddDishWithoutName(string name)
     {
