@@ -129,7 +129,9 @@ public sealed class UserDishCancelTests
     [DataTestMethod]
     [DataRow(0)]
     [DataRow(-1)]
+    [DataRow(-100)]
     [DataRow(999999)] // does not exist
+    [DataRow(int.MaxValue)]
     public void CancelOrderInvalidId(int id)
     {
         // act
@@ -154,25 +156,35 @@ public sealed class UserDishCancelTests
         Assert.IsNotNull(logic.GetByID(second));
     }
 
-    [TestMethod]
-    public void UpdateStatusInvalidStatus()
+    [DataTestMethod]
+    [DataRow("")]
+    [DataRow(" ")]
+    [DataRow("Flying")]
+    [DataRow("Delivered")]
+    [DataRow("ontvangen ")]
+    [DataRow(null)]
+    public void UpdateStatusInvalidStatus(string? status)
     {
         // arrange
         int id = MakeOrder(TestUserId);
 
         // act
-        bool result = logic.UpdateStatus(id, "Flying");
+        bool result = logic.UpdateStatus(id, status!);
 
         // assert
         Assert.IsFalse(result);
         Assert.AreEqual(UserDishLogic.StatusReceived, logic.GetByID(id).Status);
     }
 
-    [TestMethod]
-    public void UpdateStatusInvalidId()
+    [DataTestMethod]
+    [DataRow(0)]
+    [DataRow(-1)]
+    [DataRow(-100)]
+    [DataRow(999999)]
+    public void UpdateStatusInvalidId(int id)
     {
         // act
-        bool result = logic.UpdateStatus(0, UserDishLogic.StatusDelivered);
+        bool result = logic.UpdateStatus(id, UserDishLogic.StatusDelivered);
 
         // assert
         Assert.IsFalse(result);

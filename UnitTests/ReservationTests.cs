@@ -22,6 +22,9 @@ public sealed class ReservationTests
     [DataTestMethod]
     [DataRow(5, 5)] // check-out on the same day
     [DataRow(5, 3)] // check-out before check-in
+    [DataRow(0, 0)] // same-day reservation starting today
+    [DataRow(-1, -1)] // same-day reservation in the past
+    [DataRow(-2, -5)] // check-out before check-in in the past
     public void ReservationWithWrongDates(int startDays, int endDays)
     {
         // arrange
@@ -40,7 +43,12 @@ public sealed class ReservationTests
     [DataTestMethod]
     [DataRow(0, 1)] // no user
     [DataRow(1, 0)] // no room
+    [DataRow(0, 0)] // no user or room
+    [DataRow(-1, 1)] // invalid user
+    [DataRow(1, -1)] // invalid room
     [DataRow(-1, -1)]
+    [DataRow(int.MinValue, 1)]
+    [DataRow(1, int.MinValue)]
     public void ReservationWithoutUserOrRoom(int userId, int roomId)
     {
         // arrange
@@ -219,7 +227,9 @@ public sealed class ReservationTests
     [DataTestMethod]
     [DataRow(0)]
     [DataRow(-1)]
+    [DataRow(-100)]
     [DataRow(999999)] // this user doesnt exist
+    [DataRow(int.MaxValue)]
     public void NoReservationsForWrongUser(int userId)
     {
         // arrange

@@ -74,6 +74,9 @@ public sealed class OrderHistoryTests
     [DataTestMethod]
     [DataRow(0)] // no count
     [DataRow(-1)]
+    [DataRow(-2)]
+    [DataRow(-100)]
+    [DataRow(int.MinValue)]
     public void OrderWithWrongCountIsNotSaved(int count)
     {
         // arrange
