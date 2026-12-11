@@ -48,15 +48,16 @@ public class GuestDishManagement
             return;
         }
 
-        foreach (var dish in dishes)
+        for (int i = 0; i < dishes.Count; i++)
         {
-            Console.WriteLine($"{dish.ID}. {dish.Name}");
+            var dish = dishes[i];
+            Console.WriteLine($"{i + 1}. {dish.Name}");
             Console.WriteLine($"   Description: {dish.Description}");
             Console.WriteLine($"   Price: € {dish.Price:0.00}");
         }
 
         Console.WriteLine("0. Back");
-        Console.Write("\nSelect number: ");
+        Console.Write("\nSelect dish number: ");
 
         if (!int.TryParse(Console.ReadLine(), out int id))
         {
@@ -68,7 +69,14 @@ public class GuestDishManagement
         if (id == 0)
             return;
 
-        DishModel selectedDish = _dishLogic.GetByID(id);
+        if (id < 1 || id > dishes.Count)
+        {
+            Console.WriteLine("Invalid number!");
+            Pause();
+            return;
+        }
+
+        DishModel selectedDish = dishes[id - 1];
 
         if (selectedDish == null || !selectedDish.IsAvailable)
         {
@@ -121,7 +129,6 @@ public class GuestDishManagement
     {
         Console.Clear();
         Console.WriteLine("===== Dish Details =====");
-        Console.WriteLine($"ID: {dish.ID}");
         Console.WriteLine($"Name: {dish.Name}");
         Console.WriteLine($"Type: {dish.Type}");
         Console.WriteLine($"Description: {dish.Description}");
