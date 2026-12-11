@@ -9,7 +9,8 @@ static class CheckInMenu
         // after a check-in or check-out the list is shown again
         while (true)
         {
-            List<HotelReservationModel> reservations = reservationLogic.GetAllReservations();
+            List<HotelReservationModel> reservations =
+                HotelReservationLogic.SortByStatus(reservationLogic.GetAllReservations());
 
             if (reservations.Count == 0)
             {
@@ -20,14 +21,24 @@ static class CheckInMenu
             }
 
             List<string> options = new List<string>();
-            foreach (HotelReservationModel reservation in reservations)
+
+            // a line with the status above the first reservation of every status group
+            Dictionary<int, string> sections = new Dictionary<int, string>();
+
+            for (int i = 0; i < reservations.Count; i++)
             {
+                HotelReservationModel reservation = reservations[i];
+
+                if (i == 0 || reservations[i - 1].Status != reservation.Status)
+                    sections[i] = reservation.Status ?? "No status";
+
                 options.Add($"{reservation.Id}. {GetGuestName(reservation)} | {GetRoomName(reservation)} | " +
                             $"{reservation.StartDate:dd-MM-yyyy} until {reservation.EndDate:dd-MM-yyyy} | {reservation.Status}");
             }
             options.Add("Back");
 
-            int choice = ArrowMenu.Show("CHECK-IN / CHECK-OUT (choose a reservation)", options);
+            int choice = ArrowMenu.Show("CHECK-IN / CHECK-OUT (choose a reservation)", options,
+                                        sections: sections);
 
             if (choice == -1 || choice == reservations.Count)
                 return;

@@ -4,6 +4,7 @@ using System;
 public class DishManagement
 {
     private static DishLogic _dishLogic = new DishLogic();
+    private static DishTypeLogic _dishTypeLogic = new DishTypeLogic();
 
     public static void Start()
     {
@@ -11,6 +12,7 @@ public class DishManagement
         {
             "Add dish",
             "Manage dishes",
+            "Manage dish types",
             "Back"
         };
 
@@ -26,6 +28,9 @@ public class DishManagement
                 case 1:
                     ManageDishes();
                     break;
+                case 2:
+                    ManageDishTypes();
+                    break;
                 default:
                     // Back or Esc
                     return;
@@ -38,11 +43,25 @@ public class DishManagement
         Console.Clear();
         Console.WriteLine("===== Add Dish =====");
 
+        if (_dishTypeLogic.GetAllDishTypes().Count == 0)
+        {
+            Console.WriteLine("There are no dish types yet. Add one first under 'Manage dish types'.");
+            Pause();
+            return;
+        }
+
         Console.Write("Dish name: ");
         string name = Console.ReadLine();
 
-        Console.Write("Dish type: ");
-        string type = Console.ReadLine();
+        string type = ChooseDishType("Choose the type for " + name);
+
+        if (type == null)
+            return;
+
+        Console.Clear();
+        Console.WriteLine("===== Add Dish =====");
+        Console.WriteLine($"Dish name: {name}");
+        Console.WriteLine($"Dish type: {type}");
 
         Console.Write("Description: ");
         string description = Console.ReadLine();
@@ -180,8 +199,15 @@ public class DishManagement
         Console.Write($"New name ({dish.Name}): ");
         string name = Console.ReadLine();
 
-        Console.Write($"New type ({dish.Type}): ");
-        string type = Console.ReadLine();
+        string type = ChooseDishType("Choose the type for " + dish.Name, dish.Type);
+
+        if (type == null)
+            return;
+
+        Console.Clear();
+        Console.WriteLine("===== Update Dish =====");
+        Console.WriteLine($"New name ({dish.Name}): {name}");
+        Console.WriteLine($"Type: {type}");
 
         Console.Write($"New description ({dish.Description}): ");
         string description = Console.ReadLine();
@@ -246,6 +272,118 @@ public class DishManagement
         }
 
         Pause();
+    }
+
+    // returns the chosen type, or null when the admin goes back
+    // when currentType is given, the admin can also keep that type
+    private static string ChooseDishType(string title, string currentType = null)
+    {
+        List<DishTypeModel> types = _dishTypeLogic.GetAllDishTypes();
+
+        if (types.Count == 0)
+        {
+            Console.WriteLine("\nThere are no dish types yet. Add one first under 'Manage dish types'.");
+
+            if (currentType != null)
+            {
+                Console.WriteLine($"The dish keeps its current type: {currentType}");
+                Pause();
+                return currentType;
+            }
+
+            Pause();
+            return null;
+        }
+
+        List<string> options = types.Select(t => t.Name).ToList();
+
+        if (currentType != null)
+            options.Insert(0, $"Keep current type ({currentType})");
+
+        int choice = ArrowMenu.Show(title, options);
+
+        if (choice == -1)
+            return null;
+
+        if (currentType != null)
+            return choice == 0 ? currentType : types[choice - 1].Name;
+
+        return types[choice].Name;
+    }
+
+    private static void ManageDishTypes()
+    {
+        while (true)
+        {
+            List<DishTypeModel> types = _dishTypeLogic.GetAllDishTypes();
+
+            List<string> options = types
+                .Select(t => _dishTypeLogic.IsInUse(t.ID) ? $"{t.Name} (used by dishes)" : t.Name)
+                .ToList();
+            options.Add("+ Add dish type");
+            options.Add("Back");
+
+            int choice = ArrowMenu.Show("DISH TYPES (choose a type to change or delete it)", options);
+
+            if (choice == -1 || choice == types.Count + 1)
+                return;
+
+            if (choice == types.Count)
+                AddDishType();
+            else
+                DishTypeOptions(types[choice]);
+        }
+    }
+
+    private static void AddDishType()
+    {
+        Console.Clear();
+        Console.WriteLine("===== Add Dish Type =====");
+        Console.Write("Name of the new type: ");
+
+        Console.WriteLine(_dishTypeLogic.AddDishType(Console.ReadLine())
+            ? "\nDish type added."
+            : "\nCould not add the type, the name is empty or already exists.");
+        Pause();
+    }
+
+    private static void DishTypeOptions(DishTypeModel type)
+    {
+        int choice = ArrowMenu.Show($"DISH TYPE: {type.Name}",
+            new List<string> { "Change name", "Delete", "Back" });
+
+        if (choice == 0)
+        {
+            Console.Clear();
+            Console.WriteLine("===== Change Dish Type =====");
+            Console.Write($"New name ({type.Name}): ");
+
+            Console.WriteLine(_dishTypeLogic.UpdateDishType(type.ID, Console.ReadLine())
+                ? "\nDish type changed. Dishes with this type use the new name."
+                : "\nCould not change the type, the name is empty or already exists.");
+            Pause();
+        }
+        else if (choice == 1)
+        {
+            if (_dishTypeLogic.IsInUse(type.ID))
+            {
+                Console.Clear();
+                Console.WriteLine($"'{type.Name}' is still used by a dish, so it can not be deleted.");
+                Pause();
+                return;
+            }
+
+            Console.Clear();
+            Console.Write($"Are you sure you want to delete '{type.Name}'? (y/n): ");
+
+            if (Console.ReadLine()?.ToLower() != "y")
+                return;
+
+            Console.WriteLine(_dishTypeLogic.DeleteDishType(type.ID)
+                ? "\nDish type deleted."
+                : "\nCould not delete the dish type.");
+            Pause();
+        }
     }
 
     private static void Pause()

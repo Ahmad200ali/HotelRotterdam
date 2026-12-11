@@ -23,6 +23,26 @@ public class DishTypeLogic
         return true;
     }
 
+    public bool UpdateDishType(int id, string newName)
+    {
+        if (id <= 0 || string.IsNullOrWhiteSpace(newName))
+            return false;
+
+        DishTypeModel type = _access.GetByID(id);
+
+        if (type == null)
+            return false;
+
+        // another type can not have the same name
+        DishTypeModel sameName = _access.GetByName(newName.Trim());
+
+        if (sameName != null && sameName.ID != id)
+            return false;
+
+        _access.Rename(id, type.Name, newName.Trim());
+        return true;
+    }
+
     public bool DeleteDishType(int id)
     {
         if (id <= 0)

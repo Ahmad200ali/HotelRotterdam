@@ -31,6 +31,16 @@ public class DishTypeAccess
         return _connection.QueryFirstOrDefault<DishTypeModel>(sql, new { Name = name });
     }
 
+    // dishes save the type by name, so they get the new name as well
+    public void Rename(int id, string oldName, string newName)
+    {
+        string sql = $@"
+        UPDATE {Table} SET name = @NewName WHERE id = @Id;
+        UPDATE Dish SET type = @NewName WHERE type = @OldName;";
+
+        _connection.Execute(sql, new { Id = id, OldName = oldName, NewName = newName });
+    }
+
     public bool DeleteByID(int id)
     {
         string sql = $"DELETE FROM {Table} WHERE id = @Id";
