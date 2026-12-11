@@ -34,46 +34,73 @@ public class GuestDishManagement
         }
     }
 
-    private static void SelectDish(UserModel guest)
+private static void SelectDish(UserModel guest)
+{
+    Console.Clear();
+    Console.WriteLine("===== Available Dishes =====");
+
+    var dishes = _dishLogic.GetAvailable();
+
+    if (dishes.Count == 0)
+    {
+        Console.WriteLine("No available dishes.");
+        Pause();
+        return;
+    }
+
+    bool running = true;
+
+    while (running)
     {
         Console.Clear();
         Console.WriteLine("===== Available Dishes =====");
 
-        var dishes = _dishLogic.GetAvailable();
-
-        if (dishes.Count == 0)
-        {
-            Console.WriteLine("No available dishes.");
-            Pause();
-            return;
-        }
-
         for (int i = 0; i < dishes.Count; i++)
         {
             var dish = dishes[i];
+
             Console.WriteLine($"{i + 1}. {dish.Name}");
             Console.WriteLine($"   Description: {dish.Description}");
             Console.WriteLine($"   Price: € {dish.Price:0.00}");
         }
 
-        Console.WriteLine("0. Back");
-        Console.Write("\nSelect dish number: ");
+        Console.WriteLine("\n0. Back");
+        Console.Write("\nSelect dish number, c for cheapest, or e for expensive: ");
 
-        if (!int.TryParse(Console.ReadLine(), out int id))
+        string input = Console.ReadLine()?.ToLower();
+
+        if (input == "0")
+            return;
+
+        if (input == "c")
+        {
+            dishes = dishes
+                .OrderBy(dish => dish.Price)
+                .ToList();
+
+            continue;
+        }
+        else if (input == "e")
+        {
+            dishes = dishes
+                .OrderByDescending(dish => dish.Price)
+                .ToList();
+
+            continue;
+        }
+
+        if (!int.TryParse(input, out int id))
         {
             Console.WriteLine("Invalid number!");
             Pause();
-            return;
+            continue;
         }
-
-        if (id == 0)
-            return;
 
         if (id < 1 || id > dishes.Count)
         {
             Console.WriteLine("Invalid number!");
             Pause();
-            return;
+            continue;
         }
 
         DishModel selectedDish = dishes[id - 1];
@@ -82,11 +109,13 @@ public class GuestDishManagement
         {
             Console.WriteLine("Dish not found or unavailable!");
             Pause();
-            return;
+            continue;
         }
 
         DishOptions(selectedDish, guest);
+        running = false;
     }
+}
 
     private static void DishOptions(DishModel dish, UserModel guest)
     {
