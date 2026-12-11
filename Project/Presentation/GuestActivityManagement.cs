@@ -143,7 +143,7 @@ public class GuestActivityManagement
             if (activity != null)
             {
                 Console.WriteLine("-------------------------");
-                Console.WriteLine($"ID: {activity.ID}");
+                Console.WriteLine($"Number: {activity.ID}");
                 Console.WriteLine($"Name: {activity.Name}");
                 Console.WriteLine($"Description: {activity.Description}");
                 Console.WriteLine($"Price: {activity.Price:C}");
@@ -152,11 +152,11 @@ public class GuestActivityManagement
 
         Console.WriteLine("-------------------------");
         Console.WriteLine("0. Back");
-        Console.Write("\nEnter an activity ID to cancel a booking: ");
+        Console.Write("\nEnter an Number to cancel a booking: ");
 
         if (!int.TryParse(Console.ReadLine(), out int activityId))
         {
-            Console.WriteLine("Invalid ID!");
+            Console.WriteLine("Invalid Number!");
             Pause();
             return;
         }
