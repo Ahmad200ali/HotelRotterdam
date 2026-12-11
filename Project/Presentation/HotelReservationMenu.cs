@@ -55,7 +55,7 @@ public class HotelReservationMenu
 
         DisplayRooms(availableRooms);
 
-        Console.Write("\nChoose a room number, c for cheapest, or e for expensive: ");
+        Console.Write("\nChoose a room number or type c for cheapest, or e for expensive: ");
 
         string input = Console.ReadLine()?.ToLower();
 

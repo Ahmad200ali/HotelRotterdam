@@ -119,7 +119,7 @@ public class GuestActivityManagement
     {
         Console.Clear();
         Console.WriteLine("===== Activity Details =====");
-        Console.WriteLine($"ID: {activity.ID}");
+        Console.WriteLine($"number: {activity.ID}");
         Console.WriteLine($"Name: {activity.Name}");
         Console.WriteLine($"Description: {activity.Description}");
         Console.WriteLine($"Price: {activity.Price:C}");
