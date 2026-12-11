@@ -106,4 +106,16 @@ public class RoomLogic
     {
         return _access.GetAllRooms();
     }
+
+    // only rooms with a name and a price can be booked by a guest,
+    // an unfinished room stays visible for the admin so it can be fixed
+    public List<RoomModel> GetBookableRooms()
+    {
+        return GetAllRooms().Where(IsBookable).ToList();
+    }
+
+    public static bool IsBookable(RoomModel room)
+    {
+        return room != null && !string.IsNullOrWhiteSpace(room.Name) && room.Price > 0;
+    }
 }
