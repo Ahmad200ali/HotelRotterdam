@@ -36,10 +36,12 @@ public class GuestActivityManagement
 
     private static void SelectActivity(UserModel guest)
     {
+        PriceSort sort = PriceSort.Default;
+
         // after booking or going back from an activity the list is shown again
         while (true)
         {
-            List<ActivityModel> activities = _activityLogic.GetAll();
+            List<ActivityModel> activities = ActivityLogic.SortByPrice(_activityLogic.GetAll(), sort);
 
             if (activities.Count == 0)
             {
@@ -49,18 +51,25 @@ public class GuestActivityManagement
                 return;
             }
 
-            List<string> options = activities
+            // the first option changes the sorting, the activities come after it
+            List<string> options = new List<string> { $"Sort by price: {PriceSortLogic.Label(sort)}" };
+            options.AddRange(activities
                 .Select(a => $"{a.Name} - {a.Price:C}" +
-                             (_userActivityLogic.IsBooked(guest.Id, a.ID) ? " (booked)" : ""))
-                .ToList();
+                             (_userActivityLogic.IsBooked(guest.Id, a.ID) ? " (booked)" : "")));
             options.Add("Back");
 
             int choice = ArrowMenu.Show("BOOK AN ACTIVITY (choose an activity)", options);
 
-            if (choice == -1 || choice == activities.Count)
+            if (choice == -1 || choice == activities.Count + 1)
                 return;
 
-            ActivityOptions(activities[choice], guest);
+            if (choice == 0)
+            {
+                sort = PriceSortLogic.Next(sort);
+                continue;
+            }
+
+            ActivityOptions(activities[choice - 1], guest);
         }
     }
 

@@ -14,6 +14,11 @@ public class DishLogic
         return _dishAccess.GetAvailable();
     }
 
+    public static List<DishModel> SortByPrice(List<DishModel> dishes, PriceSort sort)
+    {
+        return PriceSortLogic.Sort(dishes, d => (decimal)d.Price, sort);
+    }
+
     public DishModel GetByID(int id)
     {
         return _dishAccess.GetByID(id);
