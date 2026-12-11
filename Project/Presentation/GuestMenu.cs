@@ -34,9 +34,19 @@ public static class GuestMenu
                     Console.WriteLine("\nPress any key to return to the guest menu.");
                     Console.ReadKey();
                     break;
-                default:
-                    // Log out or Esc
+
+                case 4:
+                    Console.Clear();
+                    Console.WriteLine("Succesfully logged out");
+                    Console.WriteLine("Press a key to continue");
+                    Console.ReadLine();
                     return;
+                default:
+                    Console.WriteLine("Invalid option");
+                    Console.WriteLine("Press a key to continue");
+                    Console.ReadLine();
+                    // Log out or Esc
+                    break;
             }
         }
     }
