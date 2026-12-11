@@ -1,7 +1,10 @@
 public static class ArrowMenu
 {
     // returns the index of the chosen option, or -1 when Escape is pressed
-    public static int Show(string title, List<string> options, string? subtitle = null)
+    // sections: a line with a label is drawn above the option with that index,
+    // the line itself can not be selected
+    public static int Show(string title, List<string> options, string? subtitle = null,
+                           Dictionary<int, string>? sections = null)
     {
         int selected = 0;
 
@@ -21,6 +24,13 @@ public static class ArrowMenu
 
             for (int i = 0; i < options.Count; i++)
             {
+                if (sections != null && sections.TryGetValue(i, out string? label))
+                {
+                    Console.ForegroundColor = ConsoleColor.DarkCyan;
+                    Console.WriteLine($"── {label} {new string('─', Math.Max(3, 50 - label.Length))}");
+                    Console.ResetColor();
+                }
+
                 if (i == selected)
                 {
                     Console.ForegroundColor = ConsoleColor.Black;

@@ -135,6 +135,27 @@ public class HotelReservationLogic
         return _access.GetAllReservations();
     }
 
+    // checked in first, then reserved, then checked out, other statuses last (grouped per status)
+    // inside a group the order of the list (by start date) stays the same
+    public static List<HotelReservationModel> SortByStatus(List<HotelReservationModel> reservations)
+    {
+        return reservations
+            .OrderBy(r => StatusRank(r.Status))
+            .ThenBy(r => StatusRank(r.Status) == 3 ? r.Status ?? "" : "")
+            .ToList();
+    }
+
+    private static int StatusRank(string status)
+    {
+        if (status == StatusCheckedIn)
+            return 0;
+        if (status == StatusReserved)
+            return 1;
+        if (status == StatusCheckedOut)
+            return 2;
+        return 3;
+    }
+
     // a guest can only check in on a reserved booking, during the days of the stay,
     // and only when the room is not occupied by another guest
     public bool CheckIn(Int64 reservationId)

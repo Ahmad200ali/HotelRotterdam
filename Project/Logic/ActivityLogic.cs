@@ -7,6 +7,11 @@ public class ActivityLogic
         return _activityAccess.GetAll();
     }
 
+    public static List<ActivityModel> SortByPrice(List<ActivityModel> activities, PriceSort sort)
+    {
+        return PriceSortLogic.Sort(activities, a => a.Price, sort);
+    }
+
     public ActivityModel GetByID(int id)
     {
         return _activityAccess.GetByID(id);

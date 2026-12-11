@@ -36,56 +36,39 @@ public class GuestDishManagement
 
     private static void SelectDish(UserModel guest)
     {
-        Console.Clear();
-        Console.WriteLine("===== Available Dishes =====");
+        PriceSort sort = PriceSort.Default;
 
-        var dishes = _dishLogic.GetAvailable();
-
-        if (dishes.Count == 0)
+        while (true)
         {
-            Console.WriteLine("No available dishes.");
-            Pause();
+            List<DishModel> dishes = DishLogic.SortByPrice(_dishLogic.GetAvailable(), sort);
+
+            if (dishes.Count == 0)
+            {
+                Console.Clear();
+                Console.WriteLine("No available dishes.");
+                Pause();
+                return;
+            }
+
+            // the first option changes the sorting, the dishes come after it
+            List<string> options = new List<string> { $"Sort by price: {PriceSortLogic.Label(sort)}" };
+            options.AddRange(dishes.Select(d => $"{d.Name} - € {d.Price:0.00}"));
+            options.Add("Back");
+
+            int choice = ArrowMenu.Show("AVAILABLE DISHES (choose a dish)", options);
+
+            if (choice == -1 || choice == dishes.Count + 1)
+                return;
+
+            if (choice == 0)
+            {
+                sort = PriceSortLogic.Next(sort);
+                continue;
+            }
+
+            DishOptions(dishes[choice - 1], guest);
             return;
         }
-
-        for (int i = 0; i < dishes.Count; i++)
-        {
-            var dish = dishes[i];
-            Console.WriteLine($"{i + 1}. {dish.Name}");
-            Console.WriteLine($"   Description: {dish.Description}");
-            Console.WriteLine($"   Price: € {dish.Price:0.00}");
-        }
-
-        Console.WriteLine("0. Back");
-        Console.Write("\nSelect dish number: ");
-
-        if (!int.TryParse(Console.ReadLine(), out int id))
-        {
-            Console.WriteLine("Invalid number!");
-            Pause();
-            return;
-        }
-
-        if (id == 0)
-            return;
-
-        if (id < 1 || id > dishes.Count)
-        {
-            Console.WriteLine("Invalid number!");
-            Pause();
-            return;
-        }
-
-        DishModel selectedDish = dishes[id - 1];
-
-        if (selectedDish == null || !selectedDish.IsAvailable)
-        {
-            Console.WriteLine("Dish not found or unavailable!");
-            Pause();
-            return;
-        }
-
-        DishOptions(selectedDish, guest);
     }
 
     private static void DishOptions(DishModel dish, UserModel guest)
