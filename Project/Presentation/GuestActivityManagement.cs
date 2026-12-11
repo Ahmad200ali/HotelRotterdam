@@ -36,117 +36,79 @@ public class GuestActivityManagement
 
     private static void SelectActivity(UserModel guest)
     {
-        Console.Clear();
-        Console.WriteLine("===== Select an Activity =====");
-
-        var activities = _activityLogic.GetAll();
-
-        if (activities.Count == 0)
+        // after booking or going back from an activity the list is shown again
+        while (true)
         {
-            Console.WriteLine("No activities available.");
-            Pause();
-            return;
+            List<ActivityModel> activities = _activityLogic.GetAll();
+
+            if (activities.Count == 0)
+            {
+                Console.Clear();
+                Console.WriteLine("No activities available.");
+                Pause();
+                return;
+            }
+
+            List<string> options = activities
+                .Select(a => $"{a.Name} - {a.Price:C}" +
+                             (_userActivityLogic.IsBooked(guest.Id, a.ID) ? " (booked)" : ""))
+                .ToList();
+            options.Add("Back");
+
+            int choice = ArrowMenu.Show("BOOK AN ACTIVITY (choose an activity)", options);
+
+            if (choice == -1 || choice == activities.Count)
+                return;
+
+            ActivityOptions(activities[choice], guest);
         }
-
-        foreach (var activity in activities)
-        {
-            Console.WriteLine($"{activity.ID}. {activity.Name}");
-        }
-
-        Console.WriteLine("0. Back");
-        Console.Write("\nSelect activity ID: ");
-
-        if (!int.TryParse(Console.ReadLine(), out int id))
-        {
-            Console.WriteLine("Invalid ID!");
-            Pause();
-            return;
-        }
-
-        if (id == 0)
-            return;
-
-        ActivityModel selectedActivity = _activityLogic.GetByID(id);
-
-        if (selectedActivity == null)
-        {
-            Console.WriteLine("Activity not found!");
-            Pause();
-            return;
-        }
-
-        ActivityOptions(selectedActivity, guest);
     }
 
     private static void ActivityOptions(ActivityModel activity, UserModel guest)
     {
-        string choice;
+        string title = $"{activity.Name}\n" +
+                       $"Type: {activity.ActivityTypeName ?? "Unknown"}\n" +
+                       $"Description: {activity.Description}\n" +
+                       $"Price: {activity.Price:C}";
 
-        do
-        {
-            Console.Clear();
-            Console.WriteLine($"===== {activity.Name} =====");
-            Console.WriteLine("1. View activity");
-            Console.WriteLine("2. Book activity");
-            Console.WriteLine("0. Back");
-            Console.Write("\nChoose an option: ");
+        int choice = ArrowMenu.Show(title, new List<string> { "Book this activity", "Back" });
 
-            choice = Console.ReadLine();
-
-            switch (choice)
-            {
-                case "1":
-                    ViewActivity(activity);
-                    break;
-
-                case "2":
-                    BookActivity(activity, guest);
-                    return;
-
-                case "0":
-                    break;
-
-                default:
-                    Console.WriteLine("Invalid option!");
-                    Pause();
-                    break;
-            }
-
-        } while (choice != "0");
-    }
-
-    private static void ViewActivity(ActivityModel activity)
-    {
-        Console.Clear();
-        Console.WriteLine("===== Activity Details =====");
-        Console.WriteLine($"number: {activity.ID}");
-        Console.WriteLine($"Name: {activity.Name}");
-        Console.WriteLine($"Description: {activity.Description}");
-        Console.WriteLine($"Price: {activity.Price:C}");
-
-        Pause();
+        if (choice == 0)
+            BookActivity(activity, guest);
     }
 
     private static void BookActivity(ActivityModel activity, UserModel guest)
     {
-        var bookings = _userActivityLogic.GetByUserID(guest.Id);
+        Console.Clear();
 
-        if (bookings.Exists(a => a.Activity_Id == activity.ID))
+        if (_userActivityLogic.IsBooked(guest.Id, activity.ID))
         {
-            Console.WriteLine("\nYou have already booked this activity!");
+            Console.WriteLine($"You have already booked {activity.Name}.");
             Pause();
             return;
         }
 
-        UserActivityModel userActivity = new UserActivityModel(
-            0,
-            guest.Id,
-            activity.ID
-        );
+        Console.Write($"Book {activity.Name} for {activity.Price:C}? (y/n): ");
 
-        _userActivityLogic.Add(userActivity);
+        if (Console.ReadLine()?.ToLower() != "y")
+            return;
 
-        Console.WriteLine("\nActivity booked successfully!");
+        if (!_userActivityLogic.BookActivity(guest.Id, activity))
+        {
+            Console.WriteLine("\nCould not book the activity.");
+            Pause();
+            return;
+        }
+
+        Console.Clear();
+        Console.ForegroundColor = ConsoleColor.Green;
+        Console.WriteLine("=== Booking Confirmation ===");
+        Console.ResetColor();
+        Console.WriteLine("Your activity is booked!\n");
+        Console.WriteLine($"Activity: {activity.Name}");
+        Console.WriteLine($"Description: {activity.Description}");
+        Console.WriteLine($"Price: {activity.Price:C}");
+        Console.WriteLine("\nYou can always find this booking under 'My activities'.");
         Pause();
     }
 
