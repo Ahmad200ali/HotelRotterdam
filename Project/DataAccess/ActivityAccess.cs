@@ -11,22 +11,28 @@ public class ActivityAccess
     public void Write(ActivityModel activity)
     {
         string sql = $@"INSERT INTO {Table}
-                        (name, description, price)
-                        VALUES (@Name, @Description, @Price)";
+                        (name, description, price, ActivityTypeId)
+                        VALUES (@Name, @Description, @Price, @ActivityTypeId)";
 
         _connection.Execute(sql, activity);
     }
 
     public List<ActivityModel> GetAll()
     {
-        string sql = $"SELECT * FROM {Table} ORDER BY id";
+        string sql = $@"SELECT a.*, t.name AS ActivityTypeName
+                        FROM {Table} a
+                        LEFT JOIN ActivityType t ON t.id = a.ActivityTypeId
+                        ORDER BY a.id";
 
         return _connection.Query<ActivityModel>(sql).ToList();
     }
 
     public ActivityModel GetByID(int id)
     {
-        string sql = $"SELECT * FROM {Table} WHERE id = @Id";
+        string sql = $@"SELECT a.*, t.name AS ActivityTypeName
+                        FROM {Table} a
+                        LEFT JOIN ActivityType t ON t.id = a.ActivityTypeId
+                        WHERE a.id = @Id";
 
         return _connection.QueryFirstOrDefault<ActivityModel>(
             sql, new { Id = id });
@@ -45,7 +51,8 @@ public class ActivityAccess
         string sql = $@"UPDATE {Table}
                         SET name = @Name,
                             description = @Description,
-                            price = @Price
+                            price = @Price,
+                            ActivityTypeId = @ActivityTypeId
                         WHERE id = @ID";
 
         _connection.Execute(sql, activity);
