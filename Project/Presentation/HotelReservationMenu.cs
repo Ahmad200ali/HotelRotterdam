@@ -244,7 +244,7 @@ public class HotelReservationMenu
         }
 
         // rooms that are free on the new dates, this reservation itself does not count
-        List<RoomModel> availableRooms = _roomLogic.GetAllRooms()
+        List<RoomModel> availableRooms = _roomLogic.GetBookableRooms()
             .Where(room => _reservationLogic.IsRoomAvailableForUpdate(
                 reservation.Id, room.ID, startDate, endDate))
             .ToList();
@@ -357,7 +357,7 @@ public class HotelReservationMenu
     private static List<RoomModel> GetAvailableRooms(
         DateTime startDate, DateTime endDate)
     {
-        List<RoomModel> allRooms = _roomLogic.GetAllRooms();
+        List<RoomModel> allRooms = _roomLogic.GetBookableRooms();
 
         return allRooms.Where(room =>
             _reservationLogic.IsRoomAvailable(

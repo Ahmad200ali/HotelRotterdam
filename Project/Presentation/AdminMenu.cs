@@ -29,17 +29,10 @@ public static class AdminMenu
                 case 3:
                     CheckInMenu.Start();
                     break;
-                case 4:
-                    Console.Clear();
-                    Console.WriteLine("Succesfully logged out");
-                    Console.WriteLine("Press a key to continue");
-                    Console.ReadLine();
-                    return;
                 default:
-                    Console.WriteLine("Invalid option");
-                    Console.WriteLine("Press a key to continue");
-                    Console.ReadLine();
                     // Log out or Esc
+                    if (LogoutPrompt.Confirm())
+                        return;
                     break;
             }
         }
