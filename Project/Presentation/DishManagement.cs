@@ -1,5 +1,6 @@
 
 using System;
+using System.Globalization;
 
 public class DishManagement
 {
@@ -68,7 +69,7 @@ public class DishManagement
 
         Console.Write("Price: ");
 
-        if (!double.TryParse(Console.ReadLine(), out double price) || price < 0)
+        if (!TryParseDishPrice(Console.ReadLine(), out double price) || price < 0)
         {
             Console.WriteLine("Invalid price!");
             Pause();
@@ -76,7 +77,7 @@ public class DishManagement
         }
 
         DishModel dish = new DishModel(
-            0, name, type, description, price
+            0, name, type, description, Math.Round(price, 2)
         );
 
         bool added = _dishLogic.Add(dish);
@@ -195,9 +196,10 @@ public class DishManagement
     {
         Console.Clear();
         Console.WriteLine("===== Update Dish =====");
+        Console.WriteLine("Press Enter to keep the value shown between parentheses.");
 
         Console.Write($"New name ({dish.Name}): ");
-        string name = Console.ReadLine();
+        string name = Console.ReadLine() ?? "";
 
         string type = ChooseDishType("Choose the type for " + dish.Name, dish.Type);
 
@@ -206,14 +208,25 @@ public class DishManagement
 
         Console.Clear();
         Console.WriteLine("===== Update Dish =====");
-        Console.WriteLine($"New name ({dish.Name}): {name}");
+        Console.WriteLine("Press Enter to keep the value shown between parentheses.");
+        Console.WriteLine($"New name ({dish.Name}): {(string.IsNullOrWhiteSpace(name) ? dish.Name : name)}");
         Console.WriteLine($"Type: {type}");
 
         Console.Write($"New description ({dish.Description}): ");
-        string description = Console.ReadLine();
+        string description = Console.ReadLine() ?? "";
 
-        Console.Write($"New price ({dish.Price}): ");
-        string priceInput = Console.ReadLine();
+        double price;
+        while (true)
+        {
+            Console.Write($"New price (current: € {dish.Price:0.00}; enter a new price): ");
+            string priceInput = Console.ReadLine() ?? "";
+            if (!string.IsNullOrWhiteSpace(priceInput)
+                && TryParseDishPrice(priceInput, out price)
+                && price >= 0)
+                break;
+
+            Console.WriteLine("Enter a valid new price (zero or higher). Pressing Enter keeps you here.");
+        }
 
         Console.Write($"Available? (y/n, current: {(dish.IsAvailable ? "Yes" : "No")}): ");
         string availability = Console.ReadLine();
@@ -227,17 +240,7 @@ public class DishManagement
         if (!string.IsNullOrWhiteSpace(description))
             dish.Description = description;
 
-        if (!string.IsNullOrWhiteSpace(priceInput))
-        {
-            if (double.TryParse(priceInput, out double price) && price >= 0)
-                dish.Price = price;
-            else
-            {
-                Console.WriteLine("Invalid price!");
-                Pause();
-                return;
-            }
-        }
+        dish.Price = Math.Round(price, 2);
 
         if (availability?.ToLower() == "y")
             dish.IsAvailable = true;
@@ -390,5 +393,14 @@ public class DishManagement
     {
         Console.WriteLine("\nPress any key to continue...");
         Console.ReadKey();
+    }
+
+    private static bool TryParseDishPrice(string input, out double price)
+    {
+        return double.TryParse(
+            input?.Trim().Replace(',', '.') ?? "",
+            NumberStyles.AllowDecimalPoint,
+            CultureInfo.InvariantCulture,
+            out price);
     }
 }
