@@ -49,10 +49,14 @@ static class Room
 
     private static void ViewAllRooms()
     {
-        // after an update or delete we come back here so more rooms can be changed
+        string sortBy = "type";
+        int selectedRoom = 0;
+
         while (true)
         {
-            List<RoomModel> rooms = roomLogic.GetAllRooms();
+            List<RoomModel> rooms = SortRooms(roomLogic.GetAllRooms(), sortBy);
+            if (selectedRoom >= rooms.Count)
+                selectedRoom = Math.Max(0, rooms.Count - 1);
 
             if (rooms.Count == 0)
             {
@@ -62,20 +66,89 @@ static class Room
                 return;
             }
 
-            List<string> options = new List<string>();
-            foreach (RoomModel room in rooms)
+            Console.Clear();
+            Console.ForegroundColor = ConsoleColor.Yellow;
+            Console.WriteLine("ALL ROOMS");
+            Console.ResetColor();
+            Console.WriteLine($"Sorted by: {sortBy}  |  [N] New room  [1] Name  [2] Type  [3] Price  [Esc] Back\n");
+            Console.WriteLine($"{ "#",-5} { "Room",-24} { "Type",-20} { "Price",12}");
+            Console.WriteLine(new string('-', 65));
+
+            for (int i = 0; i < rooms.Count; i++)
             {
-                options.Add($"{room.ID}. {room.Name} | {room.Type} | Floor {room.Floor} | {room.Location} | {room.Price:C}");
+                RoomModel room = rooms[i];
+                string row = $"{i + 1,-5} {Truncate(room.Name, 24),-24} {Truncate(room.Type, 20),-20} {room.Price,12:C}";
+                if (i == selectedRoom)
+                {
+                    Console.BackgroundColor = ConsoleColor.DarkGray;
+                    Console.ForegroundColor = ConsoleColor.White;
+                    Console.WriteLine($"> {row}");
+                    Console.ResetColor();
+                }
+                else
+                    Console.WriteLine($"  {row}");
             }
-            options.Add("Back");
+            Console.WriteLine("\nUse ↑/↓ to select a room and Enter to open it.");
 
-            int choice = ArrowMenu.Show("All rooms (choose a room to update or delete it)", options);
-
-            if (choice == -1 || choice == rooms.Count)
+            ConsoleKeyInfo key = Console.ReadKey(true);
+            if (key.Key == ConsoleKey.UpArrow)
+            {
+                selectedRoom = (selectedRoom - 1 + rooms.Count) % rooms.Count;
+                continue;
+            }
+            if (key.Key == ConsoleKey.DownArrow)
+            {
+                selectedRoom = (selectedRoom + 1) % rooms.Count;
+                continue;
+            }
+            if (key.Key == ConsoleKey.Enter)
+            {
+                RoomOptions(rooms[selectedRoom]);
+                continue;
+            }
+            if (key.Key == ConsoleKey.Escape)
                 return;
-
-            RoomOptions(rooms[choice]);
+            if (key.Key == ConsoleKey.N)
+            {
+                AddRoom();
+                continue;
+            }
+            if (key.Key == ConsoleKey.D1 || key.Key == ConsoleKey.NumPad1)
+            {
+                sortBy = "name";
+                selectedRoom = 0;
+                continue;
+            }
+            if (key.Key == ConsoleKey.D2 || key.Key == ConsoleKey.NumPad2)
+            {
+                sortBy = "type";
+                selectedRoom = 0;
+                continue;
+            }
+            if (key.Key == ConsoleKey.D3 || key.Key == ConsoleKey.NumPad3)
+            {
+                sortBy = "price";
+                selectedRoom = 0;
+                continue;
+            }
         }
+    }
+
+    private static List<RoomModel> SortRooms(List<RoomModel> rooms, string sortBy)
+    {
+        return sortBy switch
+        {
+            "name" => rooms.OrderBy(room => room.Name, StringComparer.OrdinalIgnoreCase).ToList(),
+            "price" => rooms.OrderBy(room => room.Price).ThenBy(room => room.Name, StringComparer.OrdinalIgnoreCase).ToList(),
+            _ => rooms.OrderBy(room => room.Type, StringComparer.OrdinalIgnoreCase)
+                      .ThenBy(room => room.Name, StringComparer.OrdinalIgnoreCase).ToList()
+        };
+    }
+
+    private static string Truncate(string value, int width)
+    {
+        value ??= "";
+        return value.Length <= width ? value : value.Substring(0, width - 1) + "…";
     }
 
     private static void RoomOptions(RoomModel room)
