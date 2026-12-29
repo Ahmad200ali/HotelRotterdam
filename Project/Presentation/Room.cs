@@ -215,7 +215,29 @@ static class Room
 
         room.Price = price;
 
-        bool result = roomLogic.UpdateRoom(room);
+        DateTime? minimumDate = roomLogic.GetMinimumRoomChangeDate(room.ID);
+        Console.WriteLine("Enter the date this room change takes effect (dd-MM-yyyy):");
+        if (minimumDate.HasValue)
+            Console.WriteLine($"The earliest allowed date is {minimumDate.Value:dd-MM-yyyy} (the end of the last reservation).");
+
+        string effectiveDateInput = Console.ReadLine() ?? "";
+        if (!DateTime.TryParseExact(effectiveDateInput.Trim(), "dd-MM-yyyy",
+                System.Globalization.CultureInfo.InvariantCulture,
+                System.Globalization.DateTimeStyles.None, out DateTime effectiveDate))
+        {
+            ShowMessage("Invalid date. Enter the date as dd-MM-yyyy.", false);
+            WaitForKey();
+            return;
+        }
+
+        bool result = roomLogic.UpdateRoom(room, effectiveDate, out DateTime? latestReservationEnd);
+
+        if (!result && latestReservationEnd.HasValue && effectiveDate.Date < latestReservationEnd.Value.Date)
+        {
+            ShowMessage($"The room change cannot take effect before {latestReservationEnd.Value:dd-MM-yyyy}, the end of the last reservation.", false);
+            WaitForKey();
+            return;
+        }
 
         ShowMessage(
             result ? "Room updated successfully!" : "Failed to update room!",
