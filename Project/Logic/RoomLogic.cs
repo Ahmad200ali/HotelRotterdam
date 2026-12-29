@@ -59,6 +59,31 @@ public class RoomLogic
         return true;
     }
 
+    public bool UpdateRoom(RoomModel room, DateTime effectiveDate, out DateTime? minimumEffectiveDate)
+    {
+        minimumEffectiveDate = null;
+        if (room == null || room.ID <= 0 || string.IsNullOrWhiteSpace(room.Name))
+            return false;
+
+        minimumEffectiveDate = GetMinimumRoomChangeDate(room.ID);
+        if (minimumEffectiveDate.HasValue && effectiveDate.Date < minimumEffectiveDate.Value.Date)
+            return false;
+
+        _access.UpdateRoom(room);
+        return true;
+    }
+
+    public DateTime? GetMinimumRoomChangeDate(int roomId)
+    {
+        if (roomId <= 0)
+            return null;
+
+        return _reservationAccess.GetAllReservations()
+            .Where(reservation => reservation.Room_Id == roomId)
+            .Select(reservation => (DateTime?)reservation.EndDate)
+            .Max();
+    }
+
     public bool UpdateRoom(int id, string name, string type,
                            string description, decimal price)
     {
