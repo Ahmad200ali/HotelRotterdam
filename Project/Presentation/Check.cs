@@ -83,11 +83,35 @@ public static class Check
         if (string.IsNullOrWhiteSpace(phoneNumber))
         {
             Console.ForegroundColor = ConsoleColor.DarkRed;
-            Console.WriteLine("Phone number cannot be empty.");
+            Console.WriteLine("Phone number is required. Enter a valid Dutch number, for example 0612345678 or +31612345678.");
             Console.ResetColor();
             return false;
         }
 
+        // Allow common visual separators, but validate the complete number after removing them.
+        string normalized = phoneNumber.Trim()
+            .Replace(" ", "")
+            .Replace("-", "")
+            .Replace("(", "")
+            .Replace(")", "");
+
+        bool validNationalNumber = normalized.Length == 10 &&
+            normalized[0] == '0' && normalized.Skip(1).All(char.IsDigit);
+        bool validInternationalNumber = normalized.StartsWith("+31", StringComparison.Ordinal) &&
+            normalized.Length == 12 && normalized.Skip(3).All(char.IsDigit) &&
+            normalized[3] != '0';
+
+        if (!validNationalNumber && !validInternationalNumber)
+        {
+            Console.ForegroundColor = ConsoleColor.DarkRed;
+            Console.WriteLine("Invalid phone number. Enter 10 digits starting with 0 (for example, 0612345678), or +31 followed by 9 digits without the leading 0 (for example, +31612345678). Only Dutch phone numbers are accepted.");
+            Console.ResetColor();
+            return false;
+        }
+
+        Console.ForegroundColor = ConsoleColor.Green;
+        Console.WriteLine("Phone number is valid!");
+        Console.ResetColor();
         return true;
     }
 
